@@ -1,6 +1,7 @@
 venv/
+.venv/
 __pycache__/
-*.pyc
+*.py[cod]
 data/raw/
 data/processed/
 saved_models/*.pt
@@ -13,4 +14,3 @@ kaggle.json
 .env
 .env.*
 !.env.example
-
