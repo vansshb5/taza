@@ -13,6 +13,7 @@ import profitRoutes from "./routes/profit.routes.js";
 import recommendationRoutes from "./routes/recommendation.routes.js";
 import dashboardRoutes from "./routes/dashboard.routes.js";
 import traceabilityRoutes from "./routes/traceability.routes.js";
+import agentRoutes from "./routes/agent.routes.js";
 
 // Middleware
 import errorMiddleware from "./middleware/error.middleware.js";
@@ -46,6 +47,7 @@ app.use("/api/profit", profitRoutes);
 app.use("/api/recommendations", recommendationRoutes);
 app.use("/api/dashboard", dashboardRoutes);
 app.use("/api/traceability", traceabilityRoutes);
+app.use("/api/agent", agentRoutes);
 
 // ── 404 handler ──────────────────────────────────────────────────────────────
 app.use((req, res) => {

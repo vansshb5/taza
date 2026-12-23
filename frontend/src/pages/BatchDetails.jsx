@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useParams, useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 import {
   AlertTriangle,
   ArrowLeft,
@@ -16,6 +17,7 @@ import {
   Thermometer,
   Truck,
   Warehouse,
+  Trash2,
 } from "lucide-react";
 import { motion } from "framer-motion";
 
@@ -27,9 +29,11 @@ import Button from "../components/ui/Button";
 import Loader from "../components/ui/Loader";
 import EmptyState from "../components/ui/EmptyState";
 import FreshnessRing from "../components/ui/FreshnessRing";
+import Modal from "../components/ui/Modal";
 
 import {
   getBatchById,
+  deleteBatch,
 } from "../api/batches";
 
 import {
@@ -316,6 +320,8 @@ function RiskBadge({
 // ============================================================
 
 export default function BatchDetails() {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
   const { id } =
     useParams();
 
@@ -336,6 +342,23 @@ export default function BatchDetails() {
 
   const [predictionError, setPredictionError] =
     useState(null);
+
+  const [showDeleteModal, setShowDeleteModal] =
+    useState(false);
+
+  const [deleting, setDeleting] =
+    useState(false);
+
+  async function handleDelete() {
+    setDeleting(true);
+    try {
+      await deleteBatch(id);
+      navigate("/batches");
+    } catch (err) {
+      alert(err?.response?.data?.message || err?.message || "Failed to delete batch.");
+      setDeleting(false);
+    }
+  }
 
 
   // ==========================================================
@@ -457,7 +480,7 @@ export default function BatchDetails() {
           className="inline-flex items-center gap-1.5 text-sm text-brand-700 hover:text-brand-900"
         >
           <ArrowLeft size={14} />
-          Back to batches
+          {t("common.backToBatches", "Back to batches")}
         </Link>
 
         <Card className="mt-5 max-w-xl">
@@ -547,7 +570,7 @@ export default function BatchDetails() {
   return (
     <PageContainer
       title={batch.id}
-      subtitle={`${batch.produce || "Produce"} · ${formatNumber(
+      subtitle={`${t(`common.produce.${(batch.produce || "").toLowerCase()}`, batch.produce || "Produce")} · ${formatNumber(
         batch.quantityKg,
         1
       )} kg`}
@@ -556,16 +579,28 @@ export default function BatchDetails() {
       <div className="space-y-5">
 
         {/* ==================================================
-            BACK
+            BACK & ACTIONS
         ================================================== */}
 
-        <Link
-          to="/batches"
-          className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink"
-        >
-          <ArrowLeft size={14} />
-          Back to batches
-        </Link>
+        <div className="flex items-center justify-between">
+          <Link
+            to="/batches"
+            className="inline-flex items-center gap-1.5 text-sm text-muted hover:text-ink font-medium"
+          >
+            <ArrowLeft size={15} />
+            {t("common.backToBatches", "Back to batches")}
+          </Link>
+
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={() => setShowDeleteModal(true)}
+            className="text-red-600 hover:text-red-700 hover:bg-red-50 text-xs font-semibold"
+            icon={Trash2}
+          >
+            {t("batches.deleteBatch", "Delete batch")}
+          </Button>
+        </div>
 
 
         {/* ==================================================
@@ -1448,6 +1483,38 @@ export default function BatchDetails() {
         </Card>
 
       </div>
+
+      {/* DELETE CONFIRMATION MODAL */}
+      <Modal
+        open={showDeleteModal}
+        onClose={() => !deleting && setShowDeleteModal(false)}
+        title={t("batches.confirmDeleteTitle", "Delete Batch")}
+      >
+        <div className="space-y-4">
+          <p className="text-sm text-ink leading-relaxed">
+            {t("batches.confirmDeleteDesc", { id: batch?.id || id })}
+          </p>
+          <div className="flex justify-end gap-2 pt-3 border-t border-border">
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={deleting}
+              onClick={() => setShowDeleteModal(false)}
+            >
+              {t("batches.modal.cancel", "Cancel")}
+            </Button>
+            <Button
+              type="button"
+              variant="danger"
+              disabled={deleting}
+              onClick={handleDelete}
+              icon={Trash2}
+            >
+              {deleting ? t("batches.deleting", "Deleting...") : t("batches.deleteBatch", "Delete batch")}
+            </Button>
+          </div>
+        </div>
+      </Modal>
 
     </PageContainer>
   );

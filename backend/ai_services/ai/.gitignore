@@ -1,6 +1,7 @@
 venv/
+.venv/
 __pycache__/
-*.pyc
+*.py[cod]
 data/raw/
 data/processed/
 saved_models/*.pt
@@ -10,3 +11,6 @@ saved_models/*.json
 *.egg-info/
 .ipynb_checkpoints/
 kaggle.json
+.env
+.env.*
+!.env.example

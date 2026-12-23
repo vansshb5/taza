@@ -68,13 +68,16 @@ def post_decision_agent(request: DecisionRequest):
     try:
         provider = get_provider()
     except ProviderError as e:
-        raise HTTPException(
-            status_code=502,
-            detail=DecisionEngineError(
-                error="provider_error",
-                detail=str(e),
-                stage="agent_call",
-            ).model_dump(),
+        logger.warning(f"Could not load provider ({e}), using engine reasoning directly")
+        from ai.agent.agent import _fallback_explanation
+        decision_result = decide(request)
+        fallback = _fallback_explanation(decision_result)
+        return AgentDecisionResult(
+            **decision_result.model_dump(),
+            agent_explanation=fallback["agent_explanation"],
+            agent_notes=fallback["agent_notes"],
+            agent_provider="fallback",
+            agent_model="deterministic_engine",
         )
 
     try:

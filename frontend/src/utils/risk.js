@@ -17,7 +17,7 @@ export function spoilageTier(riskPercent) {
 }
 
 export const tierColor = {
-  low: "#2F7D5A",
+  low: "#5e7a1a",
   medium: "#DB9A2C",
   high: "#C3452E",
 };

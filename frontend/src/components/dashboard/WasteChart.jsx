@@ -9,13 +9,13 @@ export default function WasteChart({ data }) {
       <CardHeader title={t("dashboard.wasteChartTitle")} subtitle={t("dashboard.wasteChartSubtitle")} />
       <ResponsiveContainer width="100%" height={220}>
         <BarChart data={data} margin={{ left: -20, right: 10 }}>
-          <CartesianGrid stroke="#E3E7DC" vertical={false} />
-          <XAxis dataKey="week" tick={{ fontSize: 12, fill: "#5B6B60" }} axisLine={false} tickLine={false} />
-          <YAxis tick={{ fontSize: 12, fill: "#5B6B60" }} axisLine={false} tickLine={false} />
-          <Tooltip contentStyle={{ borderRadius: 10, border: "1px solid #E3E7DC", fontSize: 13 }} />
+          <CartesianGrid stroke="#e7e8e2" vertical={false} />
+          <XAxis dataKey="week" tick={{ fontSize: 12, fill: "#6b6f66" }} axisLine={false} tickLine={false} />
+          <YAxis tick={{ fontSize: 12, fill: "#6b6f66" }} axisLine={false} tickLine={false} />
+          <Tooltip contentStyle={{ borderRadius: 10, border: "1px solid #e7e8e2", fontSize: 13 }} />
           <Legend wrapperStyle={{ fontSize: 12 }} />
-          <Bar dataKey="withoutAI" name="Without AI" fill="#E3E7DC" radius={[4, 4, 0, 0]} />
-          <Bar dataKey="withAI" name="With Taza" fill="#2F7D5A" radius={[4, 4, 0, 0]} />
+          <Bar dataKey="withoutAI" name="Without AI" fill="#e7e8e2" radius={[4, 4, 0, 0]} />
+          <Bar dataKey="withAI" name="With Taza" fill="#5e7a1a" radius={[4, 4, 0, 0]} />
         </BarChart>
       </ResponsiveContainer>
     </Card>

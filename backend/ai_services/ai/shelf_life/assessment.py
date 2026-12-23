@@ -27,10 +27,18 @@ from ai.rag.retriever import Retriever, build_retrieval_query
 from ai.rag.vector_store import FAISSVectorStore
 from ai.shelf_life.prompts import SYSTEM_PROMPT, build_user_prompt
 from ai.shelf_life.schema import (
+    Assessment,
     AssessmentError,
     BatchCondition,
+    ConditionSummary,
+    DataQuality,
+    Evidence,
+    Factor,
+    FactorImpact,
     ShelfLifeAssessment,
     ShelfLifeRequest,
+    SpoilageRisk,
+    Urgency,
 )
 
 logger = logging.getLogger("taza.shelf_life")
@@ -89,8 +97,15 @@ class ShelfLifeService:
     max_retries: int = 1
 
     @classmethod
-    def build(cls, index_store_path: str = "ai/rag/index_store", provider_name: str = None) -> "ShelfLifeService":
+    def build(cls, index_store_path: str = None, provider_name: str = None) -> "ShelfLifeService":
         provider = get_provider(provider_name)
+
+        if index_store_path is None:
+            anchored = Path(__file__).resolve().parent.parent / "rag" / "index_store"
+            if (anchored / "index.faiss").exists():
+                index_store_path = str(anchored)
+            else:
+                index_store_path = "ai/rag/index_store"
 
         retriever = None
         try:
@@ -106,6 +121,156 @@ class ShelfLifeService:
             )
 
         return cls(provider=provider, retriever=retriever)
+
+    def _build_fallback_assessment(
+        self,
+        request: ShelfLifeRequest,
+        profile: Optional[dict],
+        evidence: list,
+        batch_condition: BatchCondition,
+        reason: str,
+    ) -> ShelfLifeAssessment:
+        cv = request.cv_analysis
+        score = cv.freshness_score
+        vis_class = cv.visual_class or f"fresh_{request.produce}"
+        temp = request.storage.temperature_c
+        humidity = request.storage.humidity_percent
+        harvest_age = request.storage.harvest_age_days or 0.0
+
+        # Base typical shelf life range (in days)
+        base_min, base_max = 3.0, 10.0
+        if profile and "typical_shelf_life_days" in profile:
+            typical = profile["typical_shelf_life_days"]
+            is_cold = temp is not None and temp <= 10.0
+            if is_cold and "cold_chain_managed" in typical:
+                base_min = float(typical["cold_chain_managed"].get("min", 20))
+                base_max = float(typical["cold_chain_managed"].get("max", 40))
+            elif is_cold and "refrigerated_air_storage" in typical:
+                base_min = float(typical["refrigerated_air_storage"].get("min", 40))
+                base_max = float(typical["refrigerated_air_storage"].get("max", 120))
+            elif is_cold and "refrigerated" in typical:
+                base_min = float(typical["refrigerated"].get("min", 20))
+                base_max = float(typical["refrigerated"].get("max", 60))
+            elif "ambient_uncontrolled" in typical:
+                base_min = float(typical["ambient_uncontrolled"].get("min", 3))
+                base_max = float(typical["ambient_uncontrolled"].get("max", 8))
+        else:
+            defaults = {
+                "apple": (10.0, 25.0),
+                "banana": (3.0, 7.0),
+                "orange": (7.0, 18.0),
+            }
+            base_min, base_max = defaults.get(request.produce.lower(), (4.0, 12.0))
+
+        # Freshness and condition adjustments
+        if "rotten" in vis_class.lower() or batch_condition == BatchCondition.POOR:
+            base_min = 0.0
+            base_max = 1.0
+        elif score < 50.0:
+            freshness_multiplier = max(0.1, score / 100.0)
+            base_min = max(0.5, base_min * freshness_multiplier)
+            base_max = max(base_min + 0.5, base_max * freshness_multiplier)
+        else:
+            freshness_multiplier = score / 100.0
+            base_min = max(1.0, base_min * freshness_multiplier)
+            base_max = max(base_min + 1.0, base_max * freshness_multiplier)
+
+        # Harvest age deduction
+        if harvest_age > 0 and batch_condition != BatchCondition.POOR:
+            base_min = max(0.5, base_min - (harvest_age * 0.4))
+            base_max = max(base_min + 0.5, base_max - (harvest_age * 0.4))
+
+        point_est = round((base_min + base_max) / 2.0, 1)
+        low_est = round(base_min, 1)
+        high_est = round(base_max, 1)
+        if point_est < low_est:
+            point_est = low_est
+        if point_est > high_est:
+            point_est = high_est
+
+        # Spoilage risk & Urgency
+        if batch_condition == BatchCondition.POOR or point_est <= 1.5 or score < 40:
+            spoilage_risk = SpoilageRisk.HIGH
+            urgency = Urgency.HIGH
+        elif batch_condition == BatchCondition.MIXED or point_est <= 4.0 or score < 70:
+            spoilage_risk = SpoilageRisk.MEDIUM
+            urgency = Urgency.MEDIUM
+        else:
+            spoilage_risk = SpoilageRisk.LOW
+            urgency = Urgency.LOW
+
+        factors = [
+            Factor(
+                factor="visual_freshness",
+                impact=FactorImpact.POSITIVE if score >= 70 else FactorImpact.NEGATIVE,
+                explanation=f"Visual classifier detected {vis_class} with freshness score {score:.1f}/100.",
+            )
+        ]
+        if temp is not None:
+            factors.append(
+                Factor(
+                    factor="temperature",
+                    impact=FactorImpact.POSITIVE if temp <= 12.0 else FactorImpact.NEGATIVE,
+                    explanation=f"Storage temperature recorded at {temp:.1f}°C.",
+                )
+            )
+        if humidity is not None:
+            factors.append(
+                Factor(
+                    factor="humidity",
+                    impact=FactorImpact.POSITIVE if humidity >= 80.0 else FactorImpact.NEUTRAL,
+                    explanation=f"Relative humidity recorded at {humidity:.1f}%.",
+                )
+            )
+
+        missing_info = []
+        if temp is None:
+            missing_info.append("temperature_c not specified")
+        if humidity is None:
+            missing_info.append("humidity_percent not specified")
+
+        evidence_items = []
+        for e in evidence[:3]:
+            evidence_items.append(
+                Evidence(
+                    source=e.chunk.source,
+                    title=e.chunk.title,
+                    key_information=e.chunk.text[:250],
+                    relevance="Knowledge base reference for shelf-life estimation",
+                )
+            )
+
+        summary = (
+            f"Automated produce assessment for {request.produce} ({batch_condition.value} condition). "
+            f"Visual classification indicates {vis_class} with {score:.1f}% freshness score. "
+            f"Estimated remaining shelf life is {point_est} days (range {low_est}-{high_est} days) "
+            f"with {spoilage_risk.value} spoilage risk based on crop profile parameters."
+        )
+
+        return ShelfLifeAssessment(
+            produce=request.produce,
+            condition=ConditionSummary(
+                visual_class=vis_class,
+                freshness_score=score,
+                cv_confidence=cv.confidence,
+                batch_condition=batch_condition,
+            ),
+            assessment=Assessment(
+                estimated_remaining_shelf_life_days=point_est,
+                estimate_range_days=[low_est, high_est],
+                spoilage_risk=spoilage_risk,
+                confidence=round(max(0.5, min(cv.confidence, 0.85)), 2),
+                urgency=urgency,
+            ),
+            factors=factors,
+            missing_information=missing_info,
+            reasoning_summary=summary,
+            data_quality=DataQuality.GOOD if profile is not None else DataQuality.PARTIAL,
+            evidence=evidence_items,
+            generated_at=datetime.now(timezone.utc),
+            ai_provider=f"{self.provider.provider_name}-heuristic",
+            ai_model=self.provider.model,
+        )
 
     def _parse_and_validate(self, raw_text: str) -> ShelfLifeAssessment:
         cleaned = raw_text.strip()
@@ -163,11 +328,12 @@ class ShelfLifeService:
             try:
                 response = self.provider.generate_json(system_prompt, user_prompt)
             except ProviderError as e:
-                logger.error(f"Provider call failed (attempt {attempt+1}): {e}")
-                return AssessmentError(
-                    error="provider_error",
-                    detail=str(e),
-                    stage="llm_call",
+                logger.warning(
+                    f"Provider call failed (attempt {attempt+1}): {e}. "
+                    "Falling back to profile-grounded assessment."
+                )
+                return self._build_fallback_assessment(
+                    request, profile, evidence, batch_condition, str(e)
                 )
 
             try:

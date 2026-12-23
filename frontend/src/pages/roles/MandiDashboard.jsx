@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+
 const marketData = [
   {
     product: "Tomato",
@@ -26,6 +28,8 @@ const marketData = [
 ];
 
 export default function MandiDashboard() {
+  const { t } = useTranslation();
+
   return (
     <div className="role-page">
 
@@ -34,14 +38,13 @@ export default function MandiDashboard() {
         <div>
 
           <span className="role-badge">
-            🏪 Mandi
+            🏪 {t("mandi.badge", "Mandi")}
           </span>
 
-          <h1>Market Overview 👋</h1>
+          <h1>{t("mandi.greeting", "Market Overview 👋")}</h1>
 
           <p>
-            Track market arrivals, prices, buyers
-            and produce demand.
+            {t("mandi.subtitle", "Track market arrivals, prices, buyers and produce demand.")}
           </p>
 
         </div>

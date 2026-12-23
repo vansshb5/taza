@@ -16,7 +16,7 @@ export default function RiskChart({ data }) {
                 <Cell key={entry.tier} fill={tierColor[entry.tier]} stroke="none" />
               ))}
             </Pie>
-            <Tooltip contentStyle={{ borderRadius: 10, border: "1px solid #E3E7DC", fontSize: 13 }} />
+            <Tooltip contentStyle={{ borderRadius: 10, border: "1px solid #e7e8e2", fontSize: 13 }} />
           </PieChart>
         </ResponsiveContainer>
         <div className="space-y-2 shrink-0">

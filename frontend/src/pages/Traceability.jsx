@@ -7,6 +7,7 @@ import QRScanner from "../components/traceability/QRScanner";
 import BatchPassport from "../components/traceability/BatchPassport";
 import Loader from "../components/ui/Loader";
 import { getBatchPassport } from "../api/traceability";
+import { getApiErrorMessage } from "../api/client";
 
 export default function Traceability() {
   const { t } = useTranslation();
@@ -14,12 +15,20 @@ export default function Traceability() {
   const initialBatch = searchParams.get("batch");
   const [passport, setPassport] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState(null);
 
   async function handleScan(batchId) {
     setLoading(true);
-    const data = await getBatchPassport(batchId);
-    setPassport(data);
-    setLoading(false);
+    setError(null);
+    try {
+      const data = await getBatchPassport(batchId);
+      setPassport(data);
+    } catch (err) {
+      setPassport(null);
+      setError(getApiErrorMessage(err, "Could not load this batch passport."));
+    } finally {
+      setLoading(false);
+    }
   }
 
   useEffect(() => {
@@ -32,6 +41,11 @@ export default function Traceability() {
       <div className="space-y-5">
         <QRScanner onScan={handleScan} />
         {loading && <Loader label={t("traceability.fetching")} />}
+        {!loading && error && (
+          <div role="alert" className="rounded-2xl border border-risk-high/30 bg-risk-high/5 text-risk-high px-5 py-4 text-sm">
+            {error}
+          </div>
+        )}
         <AnimatePresence>
           {!loading && passport && (
             <motion.div

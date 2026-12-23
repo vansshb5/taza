@@ -21,7 +21,7 @@ export default function FreshnessRing({ score = 0, size = 88, strokeWidth = 8, l
             cy={size / 2}
             r={radius}
             fill="none"
-            stroke="#E3E7DC"
+            stroke="#e7e8e2"
             strokeWidth={strokeWidth}
           />
           <circle

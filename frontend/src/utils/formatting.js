@@ -20,3 +20,5 @@ export function formatDate(dateStr) {
 export function formatCurrency(value) {
   return `₹${Number(value).toLocaleString("en-IN")}`;
 }
+
+export const formatInr = formatCurrency;

@@ -10,13 +10,13 @@
     @apply bg-bg text-ink font-sans;
   }
   h1, h2, h3 {
-    @apply font-display;
+    @apply font-display font-normal tracking-tight;
   }
   ::selection {
     @apply bg-brand-100;
   }
   *:focus-visible {
-    outline: 2px solid #2F7D5A;
+    outline: 2px solid #485C11;
     outline-offset: 2px;
   }
 }
@@ -30,7 +30,7 @@
     height: 6px;
   }
   .scrollbar-thin::-webkit-scrollbar-thumb {
-    background: #D3DACB;
+    background: #D5D8CC;
     border-radius: 999px;
   }
 }
@@ -50,9 +50,9 @@
 .role-page {
   min-height: 100vh;
   padding: 40px 48px;
-  background: #f6f7f1;
-  color: #16231c;
-  font-family: Inter, system-ui, sans-serif;
+  background: #ffffff;
+  color: #0b0b0b;
+  font-family: 'DM Sans', system-ui, sans-serif;
   box-sizing: border-box;
 }
 
@@ -75,8 +75,8 @@
   padding: 8px 14px;
   margin-bottom: 14px;
 
-  background: #e8f4ec;
-  color: #1f5940;
+  background: #f3f6ea;
+  color: #485c11;
 
   border-radius: 999px;
 
@@ -92,13 +92,13 @@
   line-height: 1.15;
   font-weight: 600;
 
-  color: #16231c;
+  color: #0b0b0b;
 }
 
 .role-header p {
   margin: 10px 0 0;
 
-  color: #5b6b60;
+  color: #6b6f66;
   font-size: 17px;
 }
 
@@ -125,7 +125,7 @@
 
   background: #ffffff;
 
-  border: 1px solid #e3e7dc;
+  border: 1px solid #e7e8e2;
 
   border-radius: 18px;
 
@@ -141,7 +141,7 @@
 .kpi-card strong {
   display: block;
 
-  color: #176b3a;
+  color: #485c11;
 
   font-size: 32px;
   line-height: 1;
@@ -154,7 +154,7 @@
 
   margin-top: 12px;
 
-  color: #5b6b60;
+  color: #6b6f66;
 
   font-size: 16px;
 }
@@ -184,7 +184,7 @@
 .panel {
   background: #ffffff;
 
-  border: 1px solid #e3e7dc;
+  border: 1px solid #e7e8e2;
 
   border-radius: 18px;
 
@@ -198,7 +198,7 @@
 .panel h2 {
   margin: 0;
 
-  color: #16231c;
+  color: #0b0b0b;
 
   font-family: Fraunces, Georgia, serif;
 
@@ -208,7 +208,7 @@
 }
 
 .panel p {
-  color: #5b6b60;
+  color: #6b6f66;
 
   line-height: 1.6;
 }
@@ -239,7 +239,7 @@
 .ai-panel button {
   border: none;
 
-  background: #2f7d5a;
+  background: #5e7a1a;
 
   color: white;
 
@@ -260,7 +260,7 @@
 
 .panel-header button:hover,
 .ai-panel button:hover {
-  background: #1f5940;
+  background: #485c11;
 
   transform: translateY(-1px);
 }
@@ -283,7 +283,7 @@
 
   text-align: left;
 
-  color: #5b6b60;
+  color: #6b6f66;
 
   font-size: 13px;
 
@@ -293,15 +293,15 @@
 
   letter-spacing: 0.04em;
 
-  border-bottom: 1px solid #e3e7dc;
+  border-bottom: 1px solid #e7e8e2;
 }
 
 .panel tbody td {
   padding: 16px 12px;
 
-  color: #3d4d44;
+  color: #4a4e45;
 
-  border-bottom: 1px solid #edf0e9;
+  border-bottom: 1px solid #eef0e8;
 }
 
 .panel tbody tr:last-child td {
@@ -309,7 +309,7 @@
 }
 
 .panel tbody td strong {
-  color: #16231c;
+  color: #0b0b0b;
 }
 
 
@@ -324,9 +324,9 @@
 
   padding: 6px 10px;
 
-  background: #e8f4ec;
+  background: #f3f6ea;
 
-  color: #1f5940;
+  color: #485c11;
 
   border-radius: 999px;
 
@@ -409,13 +409,13 @@
   align-items: center;
   justify-content: space-between;
 
-  background: #f8faf7;
+  background: #fafaf6;
 
-  border: 1px solid #e3e7dc;
+  border: 1px solid #e7e8e2;
 
   border-radius: 12px;
 
-  color: #1f5940;
+  color: #485c11;
 
   font-size: 14px;
 
@@ -430,9 +430,9 @@
 }
 
 .action-card:hover {
-  background: #eef5f0;
+  background: #f3f6ea;
 
-  border-color: #8fc3a4;
+  border-color: #8e9c78;
 
   transform: translateY(-2px);
 }
@@ -461,14 +461,14 @@
 
   gap: 12px;
 
-  border-bottom: 1px solid #e3e7dc;
+  border-bottom: 1px solid #e7e8e2;
 
   background:
     repeating-linear-gradient(
       to top,
       transparent 0,
       transparent 43px,
-      #edf0e9 44px
+      #eef0e8 44px
     );
 }
 
@@ -479,7 +479,7 @@
 
   min-height: 10px;
 
-  background: #2f7d5a;
+  background: #5e7a1a;
 
   border-radius: 8px 8px 2px 2px;
 
@@ -503,7 +503,7 @@
 
   margin-top: 10px;
 
-  color: #7a877f;
+  color: #8a8d84;
 
   font-size: 12px;
 }
@@ -522,11 +522,11 @@
 
   padding: 15px 0;
 
-  color: #46564d;
+  color: #4a4e45;
 
   font-size: 14px;
 
-  border-bottom: 1px solid #edf0e9;
+  border-bottom: 1px solid #eef0e8;
 }
 
 .activity:last-child {
@@ -534,7 +534,7 @@
 }
 
 .activity span {
-  color: #2f7d5a;
+  color: #5e7a1a;
 
   font-size: 10px;
 }

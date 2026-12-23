@@ -1,6 +1,8 @@
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
 export default function ConsumerDashboard() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
   return (
@@ -11,20 +13,19 @@ export default function ConsumerDashboard() {
         <div>
 
           <span className="role-badge">
-            👤 Consumer
+            👤 {t("consumer.badge", "Consumer")}
           </span>
 
-          <h1>Welcome to Taza 👋</h1>
+          <h1>{t("consumer.greeting", "Welcome to Taza 👋")}</h1>
 
           <p>
-            Know where your food came from,
-            how fresh it is and how it reached you.
+            {t("consumer.subtitle", "Know where your food came from, how fresh it is and how it reached you.")}
           </p>
 
         </div>
 
-        <button>
-          📷 Scan Product
+        <button onClick={() => navigate("/traceability")}>
+          📷 {t("consumer.scanProduce", "Scan Product")}
         </button>
 
       </div>
@@ -51,7 +52,7 @@ export default function ConsumerDashboard() {
           <p
             style={{
               textAlign: "center",
-              color: "#657269",
+              color: "#6b6f66",
             }}
           >
             Premium fresh produce
@@ -67,7 +68,7 @@ export default function ConsumerDashboard() {
             <strong
               style={{
                 fontSize: "48px",
-                color: "#176b3a",
+                color: "#485c11",
               }}
             >
               92%
@@ -122,7 +123,7 @@ export default function ConsumerDashboard() {
 
         <p
           style={{
-            color: "#657269",
+            color: "#6b6f66",
             marginBottom: "25px",
           }}
         >
@@ -247,11 +248,11 @@ function Info({ label, value }) {
         display: "flex",
         justifyContent: "space-between",
         padding: "15px 0",
-        borderBottom: "1px solid #edf1ee",
+        borderBottom: "1px solid #eef0e8",
       }}
     >
 
-      <span style={{ color: "#657269" }}>
+      <span style={{ color: "#6b6f66" }}>
         {label}
       </span>
 
@@ -287,7 +288,7 @@ function Journey({ icon, title, text }) {
       <div
         style={{
           fontSize: "12px",
-          color: "#657269",
+          color: "#6b6f66",
           marginTop: "4px",
         }}
       >
@@ -304,7 +305,7 @@ function Arrow() {
     <span
       style={{
         fontSize: "24px",
-        color: "#176b3a",
+        color: "#485c11",
       }}
     >
       →

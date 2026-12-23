@@ -11,6 +11,7 @@ import {
   TrendingDown,
 } from "lucide-react";
 import { Link } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
 import PageContainer from "../components/layout/PageContainer";
 import Card, {
@@ -402,6 +403,7 @@ function RecentDecisions({
 // ============================================================
 
 export default function Dashboard() {
+  const { t } = useTranslation();
   const {
     overview,
     urgentBatches,
@@ -420,11 +422,11 @@ export default function Dashboard() {
   if (loading && !overview) {
     return (
       <PageContainer
-        title="AI Operations"
-        subtitle="Monitor produce freshness, shelf life, spoilage risk and AI decisions."
+        title={t("dashboard.operations", "AI Operations")}
+        subtitle={t("dashboard.operationsSubtitle", "Monitor produce freshness, shelf life, spoilage risk and AI decisions.")}
       >
         <div className="min-h-[500px] flex items-center justify-center">
-          <Loader label="Loading AI operations data..." />
+          <Loader label={t("dashboard.loading", "Loading AI operations data...")} />
         </div>
       </PageContainer>
     );
@@ -438,8 +440,8 @@ export default function Dashboard() {
   if (error && !overview) {
     return (
       <PageContainer
-        title="AI Operations"
-        subtitle="Monitor produce freshness, shelf life, spoilage risk and AI decisions."
+        title={t("dashboard.operations", "AI Operations")}
+        subtitle={t("dashboard.operationsSubtitle", "Monitor produce freshness, shelf life, spoilage risk and AI decisions.")}
       >
         <Card className="max-w-xl mx-auto mt-10">
 
@@ -450,13 +452,11 @@ export default function Dashboard() {
             </div>
 
             <h2 className="text-base font-semibold text-ink mt-4">
-              Dashboard data unavailable
+              {t("dashboard.dataUnavailable", "Dashboard data unavailable")}
             </h2>
 
             <p className="text-sm text-muted mt-2 leading-6">
-              The frontend could not retrieve
-              the current dashboard information
-              from the backend.
+              {t("dashboard.dataUnavailableDesc", "The frontend could not retrieve the current dashboard information from the backend.")}
             </p>
 
             <Button
@@ -464,7 +464,7 @@ export default function Dashboard() {
               icon={RefreshCw}
               onClick={refresh}
             >
-              Try again
+              {t("dashboard.tryAgain", "Try again")}
             </Button>
 
           </div>
@@ -477,8 +477,8 @@ export default function Dashboard() {
 
   return (
     <PageContainer
-      title="AI Operations"
-      subtitle="Monitor produce freshness, shelf life, spoilage risk and AI decisions."
+      title={t("dashboard.operations", "AI Operations")}
+      subtitle={t("dashboard.operationsSubtitle", "Monitor produce freshness, shelf life, spoilage risk and AI decisions.")}
     >
 
       <div className="space-y-5">
@@ -512,7 +512,7 @@ export default function Dashboard() {
               disabled={loading}
               onClick={refresh}
             >
-              Refresh
+              {t("batches.refresh", "Refresh")}
             </Button>
 
             <Link to="/analyze">
@@ -520,7 +520,7 @@ export default function Dashboard() {
                 icon={ScanLine}
                 size="sm"
               >
-                Analyze Produce
+                {t("dashboard.analyzeProduce", "Analyze Produce")}
               </Button>
             </Link>
 
@@ -568,27 +568,27 @@ export default function Dashboard() {
 
           <MetricCard
             icon={Boxes}
-            label="Active batches"
+            label={t("dashboard.activeBatches", "Active batches")}
             value={formatNumber(
               metrics.totalBatches
             )}
             description={`${formatNumber(
               metrics.totalInventoryKg,
               1
-            )} kg total inventory`}
+            )} kg ${t("dashboard.totalInventory", "total inventory")}`}
           />
 
           <MetricCard
             icon={CheckCircle2}
-            label="Prediction coverage"
+            label={t("dashboard.predictionCoverage", "Prediction coverage")}
             value={`${formatNumber(
               metrics.predictionCoverage
             )}%`}
             description={`${formatNumber(
               metrics.batchesWithPredictions
-            )} of ${formatNumber(
+            )} / ${formatNumber(
               metrics.totalBatches
-            )} batches analyzed`}
+            )} ${t("dashboard.analyzed", "analyzed")}`}
             tone={
               metrics.predictionCoverage >=
               80
@@ -599,14 +599,14 @@ export default function Dashboard() {
 
           <MetricCard
             icon={AlertTriangle}
-            label="At-risk batches"
+            label={t("dashboard.atRiskBatches", "At-risk batches")}
             value={formatNumber(
               metrics.atRiskBatchCount
             )}
             description={`${formatNumber(
               metrics.atRiskInventoryKg,
               1
-            )} kg currently at risk`}
+            )} kg ${t("dashboard.inventoryAtRisk", "at risk")}`}
             tone={
               metrics.atRiskBatchCount > 0
                 ? "danger"
@@ -616,7 +616,7 @@ export default function Dashboard() {
 
           <MetricCard
             icon={TrendingDown}
-            label="Estimated spoilage"
+            label={t("dashboard.estimatedSpoilage", "Estimated spoilage")}
             value={`${formatNumber(
               metrics.estimatedSpoilagePercent,
               1
@@ -624,7 +624,7 @@ export default function Dashboard() {
             description={`${formatNumber(
               metrics.estimatedSpoilageKg,
               1
-            )} kg estimated`}
+            )} kg ${t("dashboard.estimated", "estimated")}`}
             tone={
               metrics.estimatedSpoilagePercent >=
               20
@@ -647,11 +647,11 @@ export default function Dashboard() {
 
           <MetricCard
             icon={AlertTriangle}
-            label="Critical batches"
+            label={t("dashboard.criticalBatches", "Critical batches")}
             value={formatNumber(
               metrics.criticalBatchCount
             )}
-            description="Require immediate attention"
+            description={t("dashboard.requireImmediateAttention", "Require immediate attention")}
             tone={
               metrics.criticalBatchCount > 0
                 ? "danger"
@@ -661,12 +661,12 @@ export default function Dashboard() {
 
           <MetricCard
             icon={TrendingDown}
-            label="Inventory at risk"
+            label={t("dashboard.inventoryAtRisk", "Inventory at risk")}
             value={`${formatNumber(
               metrics.atRiskInventoryKg,
               1
             )} kg`}
-            description="Based on latest predictions"
+            description={t("dashboard.basedOnLatestPredictions", "Based on latest predictions")}
             tone={
               metrics.atRiskInventoryKg > 0
                 ? "warning"
@@ -676,7 +676,7 @@ export default function Dashboard() {
 
           <MetricCard
             icon={IndianRupee}
-            label="Estimated value at risk"
+            label={t("dashboard.estimatedValueAtRisk", "Estimated value at risk")}
             value={formatCurrency(
               metrics.estimatedValueAtRisk
             )}
@@ -708,14 +708,14 @@ export default function Dashboard() {
 
           <Card>
             <CardHeader
-              title="Immediate attention"
-              subtitle="Batches with high spoilage risk or very short shelf life"
+              title={t("dashboard.immediateAttention", "Immediate attention")}
+              subtitle={t("dashboard.immediateAttentionSubtitle", "Batches with high spoilage risk or very short shelf life")}
               action={
                 <Link
                   to="/batches"
                   className="text-xs font-medium text-brand-700 hover:text-brand-900 inline-flex items-center gap-1"
                 >
-                  View all
+                  {t("common.viewAll", "View all")}
                   <ArrowRight size={13} />
                 </Link>
               }
@@ -726,8 +726,8 @@ export default function Dashboard() {
               <div className="py-10">
                 <EmptyState
                   icon={CheckCircle2}
-                  title="No critical batches"
-                  description="There are currently no batches requiring immediate action."
+                  title={t("dashboard.noCriticalBatches", "No critical batches")}
+                  description={t("dashboard.noCriticalBatchesDesc", "There are currently no batches requiring immediate action.")}
                 />
               </div>
             ) : (
@@ -758,8 +758,8 @@ export default function Dashboard() {
 
           <Card>
             <CardHeader
-              title="Recent AI decisions"
-              subtitle="Recommendation activity from the last 7 days"
+              title={t("dashboard.recentAIDecisions", "Recent AI decisions")}
+              subtitle={t("dashboard.recentAIDecisionsSubtitle", "Recommendation activity from the last 7 days")}
               action={
                 <Sparkles
                   size={17}
@@ -785,8 +785,8 @@ export default function Dashboard() {
 
         <Card>
           <CardHeader
-            title="Inventory status"
-            subtitle="Current batch distribution by lifecycle status"
+            title={t("dashboard.inventoryStatus", "Inventory status")}
+            subtitle={t("dashboard.inventoryStatusSubtitle", "Current batch distribution by lifecycle status")}
           />
 
           {Object.keys(
@@ -795,7 +795,7 @@ export default function Dashboard() {
           ).length === 0 ? (
             <EmptyState
               icon={Boxes}
-              title="No inventory data"
+              title={t("dashboard.noInventoryData", "No inventory data")}
               description="Inventory status will appear when batches are created."
             />
           ) : (
@@ -856,8 +856,8 @@ export default function Dashboard() {
 
         <Card>
           <CardHeader
-            title="AI prediction coverage"
-            subtitle="How much of the active inventory has been analyzed"
+            title={t("dashboard.aiPredictionCoverage", "AI prediction coverage")}
+            subtitle={t("dashboard.aiPredictionCoverageSubtitle", "How much of the active inventory has been analyzed")}
           />
 
           <div className="space-y-4">
@@ -869,14 +869,14 @@ export default function Dashboard() {
                   {formatNumber(
                     metrics.batchesWithPredictions
                   )}{" "}
-                  analyzed
+                  {t("dashboard.analyzed", "analyzed")}
                 </p>
 
                 <p className="text-xs text-muted mt-1">
                   {formatNumber(
                     metrics.batchesWithoutPredictions
                   )}{" "}
-                  still need analysis
+                  {t("dashboard.stillNeedAnalysis", "still need analysis")}
                 </p>
               </div>
 
@@ -913,9 +913,7 @@ export default function Dashboard() {
               <div className="flex items-center justify-between gap-3">
 
                 <p className="text-xs text-muted">
-                  Run AI analysis on unprocessed
-                  batches to improve dashboard
-                  estimates.
+                  {t("dashboard.runAnalysisTip", "Run AI analysis on unprocessed batches to improve dashboard estimates.")}
                 </p>
 
                 <Link to="/analyze">
@@ -924,7 +922,7 @@ export default function Dashboard() {
                     variant="secondary"
                     icon={ScanLine}
                   >
-                    Analyze
+                    {t("batches.view", "Analyze")}
                   </Button>
                 </Link>
 

@@ -37,6 +37,7 @@ import {
   useLocation,
   useNavigate,
 } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
 import { motion, AnimatePresence } from "framer-motion";
 
@@ -1245,6 +1246,7 @@ function AnalysisLoader() {
 // ============================================================
 
 export default function InspectProduce() {
+  const { t } = useTranslation();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -1439,8 +1441,8 @@ export default function InspectProduce() {
 
   return (
     <PageContainer
-      title="Analyze Produce"
-      subtitle="Upload produce images and provide conditions for the AI pipeline — CV → shelf life → decision engine."
+      title={t("inspect.title", "Analyze Produce")}
+      subtitle={t("inspect.subtitle", "Upload produce images and provide conditions for the AI pipeline — CV → shelf life → decision engine.")}
     >
       <div className="max-w-6xl mx-auto space-y-5">
 
@@ -1732,7 +1734,7 @@ export default function InspectProduce() {
               onClick={handleAnalyze}
               size="lg"
             >
-              {analysisLoading ? "Analyzing…" : "Run AI analysis"}
+              {analysisLoading ? t("inspect.runningPipeline", "Analyzing…") : t("inspect.runInspection", "Run AI analysis")}
             </Button>
           </div>
 

@@ -1,3 +1,5 @@
+import { useTranslation } from "react-i18next";
+
 const shipments = [
   {
     id: "CC-204",
@@ -26,6 +28,8 @@ const shipments = [
 ];
 
 export default function ColdChainDashboard() {
+  const { t } = useTranslation();
+
   return (
     <div className="role-page">
 
@@ -34,14 +38,13 @@ export default function ColdChainDashboard() {
         <div>
 
           <span className="role-badge">
-            ❄️ Cold Chain
+            ❄️ {t("coldChain.badge", "Cold Chain")}
           </span>
 
-          <h1>Cold Chain Control Center 👋</h1>
+          <h1>{t("coldChain.greeting", "Cold Chain Control Center 👋")}</h1>
 
           <p>
-            Monitor temperature, sensors, shipments
-            and cold-chain alerts.
+            {t("coldChain.subtitle", "Monitor temperature, sensors, shipments and cold-chain alerts.")}
           </p>
 
         </div>

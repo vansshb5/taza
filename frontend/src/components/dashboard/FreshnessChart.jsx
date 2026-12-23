@@ -9,19 +9,19 @@ export default function FreshnessChart({ data }) {
       <CardHeader title={t("dashboard.freshnessChartTitle")} subtitle={t("dashboard.freshnessChartSubtitle")} />
       <ResponsiveContainer width="100%" height={220}>
         <LineChart data={data} margin={{ left: -20, right: 10 }}>
-          <CartesianGrid stroke="#E3E7DC" vertical={false} />
-          <XAxis dataKey="day" tick={{ fontSize: 12, fill: "#5B6B60" }} axisLine={false} tickLine={false} />
-          <YAxis domain={[0, 100]} tick={{ fontSize: 12, fill: "#5B6B60" }} axisLine={false} tickLine={false} />
+          <CartesianGrid stroke="#e7e8e2" vertical={false} />
+          <XAxis dataKey="day" tick={{ fontSize: 12, fill: "#6b6f66" }} axisLine={false} tickLine={false} />
+          <YAxis domain={[0, 100]} tick={{ fontSize: 12, fill: "#6b6f66" }} axisLine={false} tickLine={false} />
           <Tooltip
-            contentStyle={{ borderRadius: 10, border: "1px solid #E3E7DC", fontSize: 13 }}
+            contentStyle={{ borderRadius: 10, border: "1px solid #e7e8e2", fontSize: 13 }}
             labelStyle={{ fontWeight: 600 }}
           />
           <Line
             type="monotone"
             dataKey="avgFreshness"
-            stroke="#2F7D5A"
+            stroke="#5e7a1a"
             strokeWidth={2.5}
-            dot={{ r: 3, fill: "#2F7D5A" }}
+            dot={{ r: 3, fill: "#5e7a1a" }}
             activeDot={{ r: 5 }}
           />
         </LineChart>

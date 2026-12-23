@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { loginUser, registerUser } from "../api/auth";
 import { useAppContext, ROLE_LABELS } from "../context/AppContext";
+import { dashboardPathForRole } from "../utils/roles";
 
 export default function Auth() {
   const navigate = useNavigate();
@@ -62,9 +63,9 @@ export default function Auth() {
           password: formData.password,
         });
 
-        loginWithAuth(data.token, data.user);
+        const signedIn = loginWithAuth(data.token, data.user);
         setSuccessMsg("Welcome back! Redirecting...");
-        setTimeout(() => navigate("/"), 800);
+        setTimeout(() => navigate(dashboardPathForRole(signedIn.role)), 800);
       } else {
         // Register
         const data = await registerUser({
@@ -76,9 +77,9 @@ export default function Auth() {
           phone: formData.phone,
         });
 
-        loginWithAuth(data.token, data.user);
+        const signedIn = loginWithAuth(data.token, data.user);
         setSuccessMsg("Account created successfully! Redirecting...");
-        setTimeout(() => navigate("/"), 800);
+        setTimeout(() => navigate(dashboardPathForRole(signedIn.role)), 800);
       }
     } catch (err) {
       if (!err.response) {
@@ -96,14 +97,14 @@ export default function Auth() {
   };
 
   return (
-    <div className="min-h-screen bg-[#f7faf8] flex flex-col justify-center py-12 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#fafaf6] flex flex-col justify-center py-12 sm:px-6 lg:px-8">
       {/* Brand Header */}
       <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
         <Link to="/" className="inline-flex items-center gap-2 mb-2 group">
-          <div className="w-12 h-12 rounded-2xl bg-[#16452f] flex items-center justify-center text-white shadow-md shadow-[#16452f]/20 group-hover:scale-105 transition-transform">
-            <Leaf className="w-6 h-6 text-[#9fe870]" />
+          <div className="w-12 h-12 rounded-2xl bg-[#485c11] flex items-center justify-center text-white shadow-md shadow-[#485c11]/20 group-hover:scale-105 transition-transform">
+            <Leaf className="w-6 h-6 text-[#e0eac6]" />
           </div>
-          <span className="font-extrabold text-2xl text-[#16452f] tracking-tight">
+          <span className="font-extrabold text-2xl text-[#485c11] tracking-tight">
             TAZA
           </span>
         </Link>
@@ -118,7 +119,7 @@ export default function Auth() {
       <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md px-4 sm:px-0">
         <div className="bg-white py-8 px-6 shadow-xl shadow-gray-200/60 rounded-3xl border border-gray-100 sm:px-10">
           {/* Tabs: Sign In / Create Account */}
-          <div className="flex rounded-2xl bg-[#f0f5f2] p-1 mb-6">
+          <div className="flex rounded-2xl bg-[#f3f6ea] p-1 mb-6">
             <button
               type="button"
               onClick={() => {
@@ -128,7 +129,7 @@ export default function Auth() {
               }}
               className={`flex-1 flex items-center justify-center gap-2 py-2.5 text-sm font-semibold rounded-xl transition-all ${
                 isLogin
-                  ? "bg-white text-[#16452f] shadow-sm"
+                  ? "bg-white text-[#485c11] shadow-sm"
                   : "text-gray-500 hover:text-gray-900"
               }`}
             >
@@ -144,7 +145,7 @@ export default function Auth() {
               }}
               className={`flex-1 flex items-center justify-center gap-2 py-2.5 text-sm font-semibold rounded-xl transition-all ${
                 !isLogin
-                  ? "bg-white text-[#16452f] shadow-sm"
+                  ? "bg-white text-[#485c11] shadow-sm"
                   : "text-gray-500 hover:text-gray-900"
               }`}
             >
@@ -198,7 +199,7 @@ export default function Auth() {
                     value={formData.name}
                     onChange={handleChange}
                     placeholder="e.g. Ramesh Kumar"
-                    className="w-full pl-10 pr-4 py-2.5 bg-gray-50/60 border border-gray-200 rounded-xl text-sm text-gray-900 placeholder-gray-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16452f] focus:border-transparent transition"
+                    className="w-full pl-10 pr-4 py-2.5 bg-gray-50/60 border border-gray-200 rounded-xl text-sm text-gray-900 placeholder-gray-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#485c11] focus:border-transparent transition"
                   />
                 </div>
               </div>
@@ -220,7 +221,7 @@ export default function Auth() {
                   value={formData.email}
                   onChange={handleChange}
                   placeholder="ramesh@taza.farm"
-                  className="w-full pl-10 pr-4 py-2.5 bg-gray-50/60 border border-gray-200 rounded-xl text-sm text-gray-900 placeholder-gray-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16452f] focus:border-transparent transition"
+                  className="w-full pl-10 pr-4 py-2.5 bg-gray-50/60 border border-gray-200 rounded-xl text-sm text-gray-900 placeholder-gray-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#485c11] focus:border-transparent transition"
                 />
               </div>
             </div>
@@ -242,7 +243,7 @@ export default function Auth() {
                   value={formData.password}
                   onChange={handleChange}
                   placeholder="••••••••"
-                  className="w-full pl-10 pr-4 py-2.5 bg-gray-50/60 border border-gray-200 rounded-xl text-sm text-gray-900 placeholder-gray-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16452f] focus:border-transparent transition"
+                  className="w-full pl-10 pr-4 py-2.5 bg-gray-50/60 border border-gray-200 rounded-xl text-sm text-gray-900 placeholder-gray-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#485c11] focus:border-transparent transition"
                 />
               </div>
             </div>
@@ -263,7 +264,7 @@ export default function Auth() {
                         name="role"
                         value={formData.role}
                         onChange={handleChange}
-                        className="w-full pl-10 pr-4 py-2.5 bg-gray-50/60 border border-gray-200 rounded-xl text-sm text-gray-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16452f] focus:border-transparent transition"
+                        className="w-full pl-10 pr-4 py-2.5 bg-gray-50/60 border border-gray-200 rounded-xl text-sm text-gray-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#485c11] focus:border-transparent transition"
                       >
                         {Object.entries(ROLE_LABELS).map(([k, label]) => (
                           <option key={k} value={k}>
@@ -288,7 +289,7 @@ export default function Auth() {
                         value={formData.organization}
                         onChange={handleChange}
                         placeholder="e.g. Apex Agri Hub"
-                        className="w-full pl-10 pr-4 py-2.5 bg-gray-50/60 border border-gray-200 rounded-xl text-sm text-gray-900 placeholder-gray-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16452f] focus:border-transparent transition"
+                        className="w-full pl-10 pr-4 py-2.5 bg-gray-50/60 border border-gray-200 rounded-xl text-sm text-gray-900 placeholder-gray-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#485c11] focus:border-transparent transition"
                       />
                     </div>
                   </div>
@@ -308,7 +309,7 @@ export default function Auth() {
                       value={formData.phone}
                       onChange={handleChange}
                       placeholder="+91 98765 43210"
-                      className="w-full pl-10 pr-4 py-2.5 bg-gray-50/60 border border-gray-200 rounded-xl text-sm text-gray-900 placeholder-gray-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#16452f] focus:border-transparent transition"
+                      className="w-full pl-10 pr-4 py-2.5 bg-gray-50/60 border border-gray-200 rounded-xl text-sm text-gray-900 placeholder-gray-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-[#485c11] focus:border-transparent transition"
                     />
                   </div>
                 </div>
@@ -318,7 +319,7 @@ export default function Auth() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full mt-2 py-3 px-4 rounded-xl bg-[#16452f] hover:bg-[#205b3f] active:scale-[0.99] text-white font-semibold text-sm shadow-md shadow-[#16452f]/20 flex items-center justify-center gap-2 transition disabled:opacity-60"
+              className="w-full mt-2 py-3 px-4 rounded-xl bg-[#485c11] hover:bg-[#205b3f] active:scale-[0.99] text-white font-semibold text-sm shadow-md shadow-[#485c11]/20 flex items-center justify-center gap-2 transition disabled:opacity-60"
             >
               {loading ? (
                 <div className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />

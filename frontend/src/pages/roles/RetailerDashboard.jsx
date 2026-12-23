@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
 const inventory = [
   {
@@ -28,6 +29,7 @@ const inventory = [
 ];
 
 export default function RetailerDashboard() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
   return (
@@ -38,14 +40,13 @@ export default function RetailerDashboard() {
         <div>
 
           <span className="role-badge">
-            🛒 Retailer
+            🛒 {t("retailer.badge", "Retailer")}
           </span>
 
-          <h1>Store Operations Overview 👋</h1>
+          <h1>{t("retailer.greeting", "Store Operations Overview 👋")}</h1>
 
           <p>
-            Manage store inventory, demand,
-            replenishment and fresh produce waste.
+            {t("retailer.subtitle", "Manage store inventory, demand, replenishment and fresh produce waste.")}
           </p>
 
         </div>

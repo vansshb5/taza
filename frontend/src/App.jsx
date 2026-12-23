@@ -16,6 +16,8 @@ import Traceability from "./pages/Traceability";
 import Recommendations from "./pages/Recommendations";
 import Agent from "./pages/Agent";
 import Auth from "./pages/Auth";
+import Landing from "./pages/Landing";
+import RoleDashboard from "./pages/roles/RoleDashboard";
 
 export default function App() {
   return (
@@ -26,6 +28,7 @@ export default function App() {
           {/* =====================================================
               AUTHENTICATION (Standalone layout)
           ===================================================== */}
+          <Route path="/" element={<Landing />} />
           <Route path="/login" element={<Auth />} />
           <Route path="/register" element={<Auth />} />
 
@@ -36,8 +39,14 @@ export default function App() {
 
             {/* AI Operations Dashboard */}
             <Route
-              path="/"
+              path="/dashboard"
               element={<Dashboard />}
+            />
+
+            {/* Role-specific dashboards (linked from the navbar) */}
+            <Route
+              path="/role/:role"
+              element={<RoleDashboard />}
             />
 
             {/* Main ML Analysis Page */}

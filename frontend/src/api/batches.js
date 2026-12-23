@@ -108,6 +108,7 @@ function normalizeBatch(batch) {
       prediction?.freshnessScore ??
       batch.freshness ??
       batch.freshnessScore ??
+      batch.latestFreshnessScore ??
       null,
 
     shelfLifeDays:
@@ -115,20 +116,19 @@ function normalizeBatch(batch) {
       prediction?.shelf_life_days ??
       batch.shelfLifeDays ??
       batch.shelf_life_days ??
+      batch.latestShelfLifeDays ??
       null,
 
-    spoilageRisk:
-      prediction?.spoilageRisk ??
-      prediction?.spoilageProbability != null
-        ? Number(
-            prediction.spoilageProbability
-          ) * 100
-        : batch.spoilageRisk ??
-          batch.spoilageProbability != null
-        ? Number(
-            batch.spoilageProbability
-          ) * 100
-        : null,
+    spoilageRisk: (() => {
+      // Explicit percentage wins; otherwise convert a 0-1 probability.
+      const pct = prediction?.spoilageRisk ?? batch.spoilageRisk;
+      if (pct != null) return Number(pct);
+      const prob =
+        prediction?.spoilageProbability ??
+        batch.spoilageProbability ??
+        batch.latestSpoilageProbability;
+      return prob != null ? Number(prob) * 100 : null;
+    })(),
 
 
     // --------------------------------------------------------

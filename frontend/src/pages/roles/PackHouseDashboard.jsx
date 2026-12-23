@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router-dom";
+import { useTranslation } from "react-i18next";
 
 const batches = [
   {
@@ -32,6 +33,7 @@ const batches = [
 ];
 
 export default function PackHouseDashboard() {
+  const { t } = useTranslation();
   const navigate = useNavigate();
 
   return (
@@ -42,20 +44,19 @@ export default function PackHouseDashboard() {
         <div>
 
           <span className="role-badge">
-            📦 Pack House
+            📦 {t("packHouse.badge", "Pack House")}
           </span>
 
-          <h1>Pack House Operations 👋</h1>
+          <h1>{t("packHouse.greeting", "Pack House Operations 👋")}</h1>
 
           <p>
-            Sort, grade, pack and prepare fresh produce
-            for dispatch.
+            {t("packHouse.subtitle", "Sort, grade, pack and prepare fresh produce for dispatch.")}
           </p>
 
         </div>
 
         <button onClick={() => navigate("/inspect")}>
-          Inspect Batch
+          {t("packHouse.inspectBatch", "Inspect Batch")}
         </button>
 
       </div>
@@ -276,7 +277,7 @@ function Progress({ label, value }) {
       <div
         style={{
           height: "8px",
-          background: "#e8eee9",
+          background: "#eef0e8",
           borderRadius: "10px",
         }}
       >
@@ -285,7 +286,7 @@ function Progress({ label, value }) {
           style={{
             width: value,
             height: "100%",
-            background: "#176b3a",
+            background: "#485c11",
             borderRadius: "10px",
           }}
         />

@@ -15,9 +15,18 @@ export default function BatchPassport({ passport }) {
         <div className="w-40 h-40 rounded-xl bg-bg border border-border flex items-center justify-center text-muted mb-4">
           <QrCode size={64} strokeWidth={1} />
         </div>
-        <FreshnessRing score={passport.freshness} size={72} strokeWidth={7} />
+        {passport.freshness != null ? (
+          <FreshnessRing score={passport.freshness} size={72} strokeWidth={7} />
+        ) : null}
         <p className="text-xs text-muted mt-3">
-          {formatDays(passport.shelfLifeDays)} · {passport.spoilageRisk}%
+          {passport.freshness == null && passport.shelfLifeDays == null
+            ? "Not analyzed yet"
+            : [
+                passport.shelfLifeDays != null ? formatDays(passport.shelfLifeDays) : null,
+                passport.spoilageRisk != null ? `${passport.spoilageRisk}% risk` : null,
+              ]
+                .filter(Boolean)
+                .join(" · ")}
         </p>
       </Card>
       <Card className="lg:col-span-2">

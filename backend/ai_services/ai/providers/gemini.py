@@ -15,10 +15,10 @@ from ai.providers.base import AIProvider, ProviderResponse, ProviderError
 class GeminiProvider(AIProvider):
     provider_name = "gemini"
 
-    def __init__(self, model: str = None, api_key: str = None, timeout: int = 60):
-        self.model = model or os.environ.get("GEMINI_MODEL", "gemini-1.5-flash")
+    def __init__(self, model: str = None, api_key: str = None, timeout: int = 15):
+        self.model = model or os.environ.get("GEMINI_MODEL", "gemini-3.8-flash")
         self.api_key = api_key or os.environ.get("GEMINI_API_KEY")
-        self.timeout = timeout
+        self.timeout = int(os.environ.get("GEMINI_TIMEOUT_SECONDS", timeout))
         if not self.api_key:
             raise ProviderError(
                 "GEMINI_API_KEY not set. Set it as an environment variable "
@@ -43,7 +43,15 @@ class GeminiProvider(AIProvider):
             resp = requests.post(url, json=payload, timeout=self.timeout)
             resp.raise_for_status()
         except requests.RequestException as e:
-            raise ProviderError(f"Gemini request failed: {e}") from e
+            err_msg = f"Gemini request failed: {e}"
+            if hasattr(e, "response") and e.response is not None:
+                try:
+                    err_json = e.response.json()
+                    if "error" in err_json and "message" in err_json["error"]:
+                        err_msg = f"Gemini API error ({e.response.status_code}): {err_json['error']['message']}"
+                except Exception:
+                    pass
+            raise ProviderError(err_msg) from e
 
         data = resp.json()
         try:

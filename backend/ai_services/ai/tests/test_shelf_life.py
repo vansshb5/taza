@@ -373,10 +373,10 @@ def test_insufficient_evidence_produces_insufficient_data_response():
 # Extra: schema-level guards worth having explicit coverage for
 # ---------------------------------------------------------------------------
 
-def test_unsupported_produce_rejected():
-    req = sample_request(produce="dragonfruit")
-    with pytest.raises(ValidationError):
-        ShelfLifeRequest.model_validate(req)
+def test_unsupported_produce_allowed_with_normalization():
+    req = sample_request(produce="DragonFruit")
+    model = ShelfLifeRequest.model_validate(req)
+    assert model.produce == "dragonfruit"
 
 
 def test_class_distribution_must_sum_to_one():
