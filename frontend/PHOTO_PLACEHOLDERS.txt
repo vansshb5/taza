@@ -1,0 +1,114 @@
+TAZA FRONTEND — WHERE TO ADD REAL PHOTOS / IMAGES
+====================================================
+
+Every spot below is already marked in the code with a comment containing
+the words "PHOTO PLACEHOLDER" — search for that string in your editor
+(Ctrl+Shift+F / Cmd+Shift+F -> "PHOTO PLACEHOLDER") to jump straight to
+each one. This file just explains what goes in each spot and how.
+
+--------------------------------------------------------------------------
+1. LOGO / FAVICON — DONE
+--------------------------------------------------------------------------
+The sidebar mark and browser favicon now use the real apple photo
+(src/assets/produce/apple.png). To swap to a different image or the
+official Taza logo later, replace that file, or point
+src/components/layout/Sidebar.jsx's `appleLogo` import and
+public/favicon.png at a new image.
+
+--------------------------------------------------------------------------
+2. SIDEBAR FOOTER — PARTNER / WAREHOUSE LOGO
+--------------------------------------------------------------------------
+File: src/components/layout/Sidebar.jsx
+Look for: "PHOTO PLACEHOLDER" text at the bottom of the sidebar.
+
+What to do:
+  If the hackathon demo has a partner grocer/warehouse logo to show, replace
+  that text block with an <img> tag. Otherwise this section can just be
+  deleted.
+
+--------------------------------------------------------------------------
+3. NAVBAR — USER AVATAR
+--------------------------------------------------------------------------
+File: src/components/layout/Navbar.jsx
+Look for: "PHOTO PLACEHOLDER: user avatar"
+
+What to do:
+  Currently shows initials ("OP") in a circle. Once you have auth wired up,
+  replace the circle div with an <img src={user.avatarUrl} /> (fallback to
+  initials if no avatar is set).
+
+--------------------------------------------------------------------------
+4. BATCH THUMBNAILS (grid cards + batch detail page) — PARTIALLY DONE
+--------------------------------------------------------------------------
+Files:
+  src/data/produceImages.js               (central photo registry)
+  src/components/batches/BatchCard.jsx     (grid view thumbnail)
+  src/pages/BatchDetails.jsx               (larger image on the detail page)
+
+Real photos are wired in for produce types that have a matching entry in
+src/data/produceImages.js — right now that's Mango, Tomato, Apple,
+Green Apple, and Blueberry (src/assets/produce/*.png). Batches of those
+types (e.g. MNG-102, MNG-118, TOM-054 in the mock data) show the real
+photo automatically.
+
+Batches whose produce type has no matching photo yet (Banana, Onion,
+Papaya in the current mock data) still fall back to the old placeholder
+box showing the imageKey text — search "PHOTO PLACEHOLDER: no photo
+registered" to find that fallback.
+
+To add a photo for another produce type:
+  1. Drop the image in src/assets/produce/ (e.g. banana.png)
+  2. Import it in src/data/produceImages.js and add it to PRODUCE_IMAGES,
+     keyed by the exact produce name used in batch data (e.g. "Banana")
+  3. Every thumbnail spot picks it up automatically — no component changes
+
+Once the backend returns a real per-batch image URL instead of a static
+produce-type photo, swap getProduceImage(batch.produce) for
+batch.imageUrl in both files.
+
+--------------------------------------------------------------------------
+5. INSPECT PRODUCE — UPLOADED IMAGE PREVIEW
+--------------------------------------------------------------------------
+File: src/components/inspection/ImageUploader.jsx
+
+No action needed here — this one renders whatever image the user uploads
+at runtime (via URL.createObjectURL), so it needs no static asset.
+
+--------------------------------------------------------------------------
+6. INSPECT PRODUCE — DECORATIVE BACKGROUND — DONE
+--------------------------------------------------------------------------
+File: src/components/inspection/FruitBackdrop.jsx
+
+A soft, low-opacity scatter of the real produce photos (from
+src/data/produceImages.js) now sits behind the "no inspection yet" empty
+state, reinforcing that this page identifies real produce. To change
+which photos appear or their layout, edit PRODUCE_GALLERY in
+produceImages.js or the `positions` array in FruitBackdrop.jsx.
+
+--------------------------------------------------------------------------
+7. TRACEABILITY — QR CODE IMAGE
+--------------------------------------------------------------------------
+File: src/components/traceability/BatchPassport.jsx
+Look for: "PHOTO PLACEHOLDER: generated QR code image"
+
+What to do:
+  Currently shows a generic QR icon. Once the backend generates a real QR
+  code per batch passport (see Feature 8 in the project doc — "Digital
+  Batch Passport"), either:
+    a) Have the backend return a QR image URL and swap in an <img>, or
+    b) Generate it client-side with a library like `qrcode.react`
+       (npm install qrcode.react), rendering the batch's passport URL.
+
+--------------------------------------------------------------------------
+8. GENERAL — HERO / MARKETING IMAGERY
+--------------------------------------------------------------------------
+This build is the logged-in product (dashboard, inspection, batches, etc.),
+not a marketing landing page. If your team also wants a public marketing
+page, that would be a separate page/section — let me know and I can
+scaffold one with clearly marked photo slots.
+
+--------------------------------------------------------------------------
+QUICK REFERENCE — SEARCH STRING
+--------------------------------------------------------------------------
+Search your editor for:  PHOTO PLACEHOLDER
+This surfaces the remaining unfilled spots (#2, #3, #4 fallback, #7).
