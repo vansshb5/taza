@@ -1,0 +1,46 @@
+FROM python:3.11-slim
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    HF_HOME=/opt/huggingface \
+    PIP_NO_CACHE_DIR=1
+
+WORKDIR /app
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libgomp1 \
+    && rm -rf /var/lib/apt/lists/*
+
+
+RUN pip install --no-cache-dir \
+    --extra-index-url https://download.pytorch.org/whl/cpu \
+    "torch==2.2.2+cpu" \
+    "torchvision==0.17.2+cpu"
+
+
+RUN pip install --no-cache-dir \
+    "numpy==1.26.4" \
+    "faiss-cpu==1.8.0.post1" \
+    "sentence-transformers==2.6.1"
+
+COPY ai/requirements.txt /tmp/requirements.txt
+
+RUN pip install --no-cache-dir \
+    -r /tmp/requirements.txt \
+    "numpy==1.26.4" \
+    "faiss-cpu==1.8.0.post1" \
+    "sentence-transformers==2.6.1"
+
+
+COPY ai/ ./ai/
+COPY src/ ./src/
+COPY configs/ ./configs/
+COPY saved_models/ ./saved_models/
+
+
+
+RUN python -c "from sentence_transformers import SentenceTransformer; SentenceTransformer('sentence-transformers/all-MiniLM-L6-v2')"
+
+EXPOSE 8080
+
+CMD ["sh", "-c", "exec uvicorn ai.main:app --host 0.0.0.0 --port ${PORT:-8080} --workers 1"]

@@ -36,6 +36,10 @@ export class MLServiceError extends Error {
 const client = axios.create({
     baseURL: env.aiServiceUrl,
     timeout: env.aiServiceTimeoutMs,
+    headers: {
+        "x-taza-service-key":
+            process.env.AI_SERVICE_API_KEY || "",
+    },
 });
 
 const wrapAxiosError = (error, fallbackMessage) => {

@@ -12,7 +12,9 @@ import os
 from pathlib import Path
 
 from dotenv import load_dotenv
-
+import hmac
+from fastapi import Request
+from fastapi.responses import JSONResponse
 # --------------------------------------------------
 # Load ai/.env BEFORE importing application modules
 # --------------------------------------------------
@@ -49,6 +51,26 @@ app = FastAPI(
     version="0.1.0",
 )
 
+@app.middleware("http")
+async def protect_ai_endpoints(request: Request, call_next):
+    protected_paths = {
+        "/analyze-batch",
+        "/assess-shelf-life",
+        "/decision",
+        "/decision/agent",
+    }
+
+    if request.method == "POST" and request.url.path in protected_paths:
+        expected = os.getenv("AI_SERVICE_API_KEY", "")
+        supplied = request.headers.get("x-taza-service-key", "")
+
+        if not expected or not hmac.compare_digest(supplied, expected):
+            return JSONResponse(
+                status_code=401,
+                content={"detail": "Unauthorized"}
+            )
+
+    return await call_next(request)
 app.include_router(router)
 app.include_router(analyze_router)
 app.include_router(decision_router)
